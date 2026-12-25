@@ -6,17 +6,14 @@ pipeline {
     IMAGE_TAG = 'v1'
     DOCKER_USER = 'saurabh7679'
   }
-
-  stages {
-    stage('Clone repo') {
-      steps {
-        sh 'rm -fr jenkins-ci-demo'
-        sh 'echo "Cloning a repo..."'
-        sh 'https://github.com/saurabhnagare1993-design/my-jenkins-ci-demo.git'
-      }
+stage('Clone repo') {
+    steps {
+        sh 'rm -rf jenkins-ci-demo'
+        sh 'echo Cloning a repo...'
+        sh 'git clone https://github.com/saurabhnagare1993-design/my-jenkins-ci-demo.git'
     }
-
-    stage('Build Docker Image') {
+}
+ stage('Build Docker Image') {
       steps {
         sh '''
           echo "--- Checking Docker Access ---"
