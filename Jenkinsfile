@@ -45,11 +45,12 @@ pipeline {
                 ]) {
                     sh '''
                         echo "--- Logging into Docker Hub ---"
-                        echo "$DOCKER_PASSWORD" | docker login -u "$DOCKER_USERNAME" --password-stdin
-
+                       echo "$DOCKER_PASSWORD" | docker login -u "$DOCKER_USERNAME" --password-stdin
+                       echo "Docker Username: [$DOCKER_USERNAME]"
                         echo "--- Tagging and Pushing Image ---"
-                        docker tag ${IMAGE_NAME}:${IMAGE_TAG} ${DOCKER_USERNAME}/${IMAGE_NAME}:${IMAGE_TAG}
-                        docker push ${DOCKER_USERNAME}/${IMAGE_NAME}:${IMAGE_TAG}
+                        docker tag jenkins-ci:v1 "$DOCKER_USERNAME/jenkins-ci:v1"
+                        docker push "$DOCKER_USERNAME/jenkins-ci:v1"
+                        
                     '''
                 }
             }
