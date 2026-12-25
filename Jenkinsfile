@@ -4,7 +4,7 @@ pipeline {
   environment {
     IMAGE_NAME = 'jenkins-ci'
     IMAGE_TAG = 'v1'
-    DOCKER_USER = 'prayags'
+    DOCKER_USER = 'saurabh7679'
   }
 
   stages {
@@ -12,7 +12,7 @@ pipeline {
       steps {
         sh 'rm -fr jenkins-ci-demo'
         sh 'echo "Cloning a repo..."'
-        sh 'git clone https://github.com/prayag-sangode/jenkins-ci-demo.git'
+        sh 'https://github.com/saurabhnagare1993-design/my-jenkins-ci-demo.git'
       }
     }
 
