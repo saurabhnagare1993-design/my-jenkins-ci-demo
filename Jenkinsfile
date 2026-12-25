@@ -28,7 +28,7 @@ pipeline {
                     ls -l /var/run/docker.sock
 
                     echo "--- Building the Docker image ---"
-                    cd jenkins-ci-demo
+                    cd my-jenkins-ci-demo
                     docker build -t ${IMAGE_NAME}:${IMAGE_TAG} -f Dockerfile .
                 '''
             }
