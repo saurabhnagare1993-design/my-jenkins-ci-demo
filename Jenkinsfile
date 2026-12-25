@@ -12,7 +12,7 @@ pipeline {
 
         stage('Clone repo') {
             steps {
-                sh 'rm -rf jenkins-ci-demo'
+                sh 'rm -rf my-jenkins-ci-demo'
                 sh 'echo Cloning a repo...'
                 sh 'git clone https://github.com/saurabhnagare1993-design/my-jenkins-ci-demo.git'
             }
