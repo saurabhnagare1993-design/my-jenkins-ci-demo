@@ -4,37 +4,37 @@ pipeline {
 
     environment {
         IMAGE_NAME = 'jenkins-ci'
-        IMAGE_TAG = 'v1'
+        IMAGE_TAG  = 'v1'
         DOCKER_USER = 'saurabh7679'
     }
 
     stages {
 
-        stage('Clone repo') {
+        stage('Clone Repository') {
             steps {
-                sh 'rm -rf my-jenkins-ci-demo'
-                sh 'echo Cloning a repo...'
-                sh 'git clone https://github.com/saurabhnagare1993-design/my-jenkins-ci-demo.git'
+                echo 'Cloning GitHub Repository...'
+
+                sh '''
+                    rm -rf my-jenkins-ci-demo
+
+                    git clone https://github.com/saurabhnagare1993-design/my-jenkins-ci-demo.git
+                '''
             }
         }
 
         stage('Build Docker Image') {
             steps {
-                sh '''
-                    echo "--- Checking Docker Access ---"
-                    id
-                    whoami
-                    groups
-                    ls -l /var/run/docker.sock
+                echo 'Building Docker Image...'
 
-                    echo "--- Building the Docker image ---"
+                sh '''
                     cd my-jenkins-ci-demo
+
                     docker build -t ${IMAGE_NAME}:${IMAGE_TAG} -f Dockerfile .
                 '''
             }
         }
 
-        stage('Docker Login & Push') {
+        stage('Docker Hub Login & Push') {
             steps {
                 withCredentials([
                     usernamePassword(
@@ -44,13 +44,23 @@ pipeline {
                     )
                 ]) {
                     sh '''
-                        echo "--- Logging into Docker Hub ---"
-                       echo "$DOCKER_PASSWORD" | docker login -u "$DOCKER_USERNAME" --password-stdin
-                       echo "Docker Username: [$DOCKER_USERNAME]"
-                        echo "--- Tagging and Pushing Image ---"
-                        docker tag jenkins-ci:v1 "$DOCKER_USERNAME/jenkins-ci:v1"
-                        docker push "$DOCKER_USERNAME/jenkins-ci:v1"
-                        
+                        # Remove leading and trailing spaces
+                        DOCKER_USERNAME=$(printf '%s' "$DOCKER_USERNAME" | xargs)
+
+                        echo "Docker Username: [$DOCKER_USERNAME]"
+
+                        echo "$DOCKER_PASSWORD" | docker login \
+                            -u "$DOCKER_USERNAME" \
+                            --password-stdin
+
+                        echo "Tagging Docker Image..."
+
+                        docker tag ${IMAGE_NAME}:${IMAGE_TAG} \
+                            "$DOCKER_USERNAME/${IMAGE_NAME}:${IMAGE_TAG}"
+
+                        echo "Pushing Docker Image to Docker Hub..."
+
+                        docker push "$DOCKER_USERNAME/${IMAGE_NAME}:${IMAGE_TAG}"
                     '''
                 }
             }
@@ -59,11 +69,16 @@ pipeline {
 
     post {
         success {
-            echo "Docker image ${DOCKER_USER}/${IMAGE_NAME}:${IMAGE_TAG} pushed successfully!"
+            echo "SUCCESS: Docker image pushed to Docker Hub!"
+            echo "Image: ${DOCKER_USER}/${IMAGE_NAME}:${IMAGE_TAG}"
         }
 
         failure {
-            echo "Build or push failed. Check logs above."
+            echo "FAILED: Please check Jenkins Console Output."
+        }
+
+        always {
+            echo "Jenkins Pipeline Execution Completed."
         }
     }
 }
